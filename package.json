@@ -36,7 +36,7 @@
     "test:unit": "vitest run",
     "test:watch": "vitest --watch",
     "test:coverage": "vitest --coverage",
-    "test:api": "vitest tests/api",
+    "test:api": "vitest run server/tests/api",
     "test:e2e": "playwright test",
     "clean": "rm -rf node_modules package-lock.json dist .vite coverage",
     "prepare": "prisma generate"

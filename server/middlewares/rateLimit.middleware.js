@@ -54,6 +54,32 @@ export const authRateLimit = rateLimit({
 });
 
 // ======================================================
+// LICENSE GENERATION RATE LIMIT
+// ======================================================
+
+export const licenseGenerationRateLimit = rateLimit({
+  ...commonOptions,
+
+  windowMs: 15 * 60 * 1000,
+
+  limit: 5,
+});
+
+// ======================================================
+// LICENSE ACTIVATION RATE LIMIT
+// ======================================================
+
+export const licenseActivationRateLimit = rateLimit({
+  ...commonOptions,
+
+  windowMs: 15 * 60 * 1000,
+
+  limit: 10,
+
+  skipSuccessfulRequests: true,
+});
+
+// ======================================================
 // UPLOAD RATE LIMIT
 // ======================================================
 
