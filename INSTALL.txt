@@ -1,0 +1,23 @@
+IMPERIOUS GENERATION — AUTH UI REFRESH
+
+Files in this package preserve the existing AuthProvider, auth API,
+Axios client, JWT handling, and register/login request flow.
+
+Included files (copy relative to project root):
+- client/src/layouts/AuthLayout.jsx
+- client/src/features/auth/pages/LoginPage.jsx
+- client/src/features/auth/pages/RegisterPage.jsx
+
+Apply on macOS from the project root:
+  unzip -o ~/Downloads/impervious-auth-ui-refresh.zip
+
+Then run:
+  npm run lint
+  npm run build
+
+Important:
+- This is a UI-only refresh.
+- Existing post-login navigation behavior is intentionally unchanged.
+- The existing ADMIN/SUPER_ADMIN redirect to /admin remains; the project
+  router still needs a real /admin route or a separate redirect fix.
+- No environment files, dependencies, credentials, or database files are included.

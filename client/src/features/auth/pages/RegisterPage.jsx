@@ -2,6 +2,12 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../../context";
 
+const inputClassName =
+  "w-full rounded-xl border border-[#f2e3d0]/10 bg-[#100904]/65 px-4 py-3 text-sm text-[#f2e3d0] outline-none transition placeholder:text-[#f2e3d0]/25 hover:border-[#f2e3d0]/20 focus:border-[#c79535]/65 focus:ring-2 focus:ring-[#c79535]/10";
+
+const primaryButtonClassName =
+  "flex w-full items-center justify-center rounded-xl bg-[#c79535] px-4 py-3 text-sm font-semibold text-[#170e07] transition hover:bg-[#d2a34b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e3a419] focus-visible:ring-offset-2 focus-visible:ring-offset-[#19110b] disabled:cursor-not-allowed disabled:opacity-60";
+
 export default function Register() {
   const navigate = useNavigate();
   const { register, user, loading: authLoading } = useAuth();
@@ -21,17 +27,18 @@ export default function Register() {
         user.role === "SUPER_ADMIN" || user.role === "ADMIN"
           ? "/admin"
           : "/";
+
       navigate(nextPath, { replace: true });
     }
   }, [authLoading, user, navigate]);
 
-  function handleChange(e) {
-    const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
+  function handleChange(event) {
+    const { name, value } = event.target;
+    setForm((previous) => ({ ...previous, [name]: value }));
   }
 
-  async function handleSubmit(e) {
-    e.preventDefault();
+  async function handleSubmit(event) {
+    event.preventDefault();
     setMessage("");
 
     if (form.password !== form.confirmPassword) {
@@ -47,7 +54,7 @@ export default function Register() {
     } catch (error) {
       setMessage(
         error?.response?.data?.message ||
-        "Registrasi gagal. Coba periksa data yang kamu isi."
+          "Registrasi gagal. Coba periksa data yang kamu isi.",
       );
     } finally {
       setSubmitting(false);
@@ -55,134 +62,129 @@ export default function Register() {
   }
 
   return (
-    <div className="min-h-screen bg-choco px-4 py-12 text-white">
-      <div className="mx-auto flex min-h-[calc(100vh-6rem)] max-w-6xl items-center justify-center">
-        <div className="grid w-full overflow-hidden rounded-4xl border border-white/10 bg-white/5 shadow-2xl backdrop-blur md:grid-cols-2">
-          <div className="hidden flex-col justify-between bg-linear-to-br from-[#2a1408] via-[#1a0d05] to-choco p-10 md:flex">
-            <div>
-              <p className="text-sm uppercase tracking-[0.35em] text-white/60">
-                Impervious Generation
-              </p>
-              <h1 className="mt-4 max-w-md text-4xl font-semibold leading-tight">
-                Buat akun baru.
-              </h1>
-              <p className="mt-4 max-w-md text-sm leading-6 text-white/70">
-                Daftar untuk mulai menggunakan forum, fitur komunitas, dan
-                halaman yang terhubung dengan akunmu.
-              </p>
-            </div>
-
-            <div className="rounded-3xl border border-white/10 bg-white/5 p-6">
-              <p className="text-sm text-white/70">
-                Username dan email harus unik. Password akan disimpan dalam
-                bentuk hash di server.
-              </p>
-            </div>
-          </div>
-
-          <div className="p-6 sm:p-8 md:p-10">
-            <div className="mb-8">
-              <p className="text-sm uppercase tracking-[0.3em] text-white/50">
-                Register
-              </p>
-              <h2 className="mt-2 text-3xl font-semibold">Daftar akun</h2>
-              <p className="mt-2 text-sm leading-6 text-white/60">
-                Isi data berikut untuk membuat akun baru.
-              </p>
-            </div>
-
-            {message && (
-              <div className="mb-5 rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
-                {message}
-              </div>
-            )}
-
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="mb-2 block text-sm text-white/70">
-                  Username
-                </label>
-                <input
-                  type="text"
-                  name="username"
-                  value={form.username}
-                  onChange={handleChange}
-                  placeholder="admin"
-                  className="w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-white outline-none transition placeholder:text-white/30 focus:border-white/25"
-                  autoComplete="username"
-                  required
-                />
-              </div>
-
-              <div>
-                <label className="mb-2 block text-sm text-white/70">
-                  Email
-                </label>
-                <input
-                  type="email"
-                  name="email"
-                  value={form.email}
-                  onChange={handleChange}
-                  placeholder="admin@gmail.com"
-                  className="w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-white outline-none transition placeholder:text-white/30 focus:border-white/25"
-                  autoComplete="email"
-                  required
-                />
-              </div>
-
-              <div>
-                <label className="mb-2 block text-sm text-white/70">
-                  Password
-                </label>
-                <input
-                  type="password"
-                  name="password"
-                  value={form.password}
-                  onChange={handleChange}
-                  placeholder="••••••••"
-                  className="w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-white outline-none transition placeholder:text-white/30 focus:border-white/25"
-                  autoComplete="new-password"
-                  required
-                />
-              </div>
-
-              <div>
-                <label className="mb-2 block text-sm text-white/70">
-                  Confirm Password
-                </label>
-                <input
-                  type="password"
-                  name="confirmPassword"
-                  value={form.confirmPassword}
-                  onChange={handleChange}
-                  placeholder="••••••••"
-                  className="w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-white outline-none transition placeholder:text-white/30 focus:border-white/25"
-                  autoComplete="new-password"
-                  required
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={submitting}
-                className="mt-2 w-full rounded-2xl bg-white px-4 py-3 font-medium text-choco transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {submitting ? "Mendaftarkan..." : "Daftar"}
-              </button>
-            </form>
-
-            <p className="mt-6 text-sm text-white/60">
-              Sudah punya akun?{" "}
-              <Link
-                to="/login"
-                className="font-medium text-white underline decoration-white/30 underline-offset-4 transition hover:decoration-white"
-              >
-                Masuk di sini
-              </Link>
-            </p>
-          </div>
-        </div>
+    <div>
+      <div className="mb-7">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#d5ad68]/75">
+          Create Account
+        </p>
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[#f2e3d0] sm:text-[28px]">
+          Buat akun
+        </h1>
+        <p className="mt-2 text-sm leading-6 text-[#f2e3d0]/55">
+          Lengkapi data berikut untuk membuat akun Impervious Generation.
+        </p>
       </div>
+
+      {message && (
+        <div
+          role="alert"
+          className="mb-5 rounded-xl border border-red-300/15 bg-red-400/[0.06] px-4 py-3 text-sm leading-5 text-red-200"
+        >
+          {message}
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div>
+          <label
+            htmlFor="register-username"
+            className="mb-2 block text-xs font-medium text-[#f2e3d0]/75"
+          >
+            Username
+          </label>
+          <input
+            id="register-username"
+            type="text"
+            name="username"
+            value={form.username}
+            onChange={handleChange}
+            placeholder="Buat username"
+            className={inputClassName}
+            autoComplete="username"
+            autoCapitalize="none"
+            required
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor="register-email"
+            className="mb-2 block text-xs font-medium text-[#f2e3d0]/75"
+          >
+            Email
+          </label>
+          <input
+            id="register-email"
+            type="email"
+            name="email"
+            value={form.email}
+            onChange={handleChange}
+            placeholder="nama@email.com"
+            className={inputClassName}
+            autoComplete="email"
+            autoCapitalize="none"
+            required
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor="register-password"
+            className="mb-2 block text-xs font-medium text-[#f2e3d0]/75"
+          >
+            Password
+          </label>
+          <input
+            id="register-password"
+            type="password"
+            name="password"
+            value={form.password}
+            onChange={handleChange}
+            placeholder="Buat password"
+            className={inputClassName}
+            autoComplete="new-password"
+            required
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor="register-confirm-password"
+            className="mb-2 block text-xs font-medium text-[#f2e3d0]/75"
+          >
+            Konfirmasi password
+          </label>
+          <input
+            id="register-confirm-password"
+            type="password"
+            name="confirmPassword"
+            value={form.confirmPassword}
+            onChange={handleChange}
+            placeholder="Ulangi password"
+            className={inputClassName}
+            autoComplete="new-password"
+            required
+          />
+        </div>
+
+        <button
+          type="submit"
+          disabled={submitting || authLoading}
+          className={`${primaryButtonClassName} mt-2`}
+        >
+          {submitting ? "Mendaftarkan..." : "Buat akun"}
+        </button>
+      </form>
+
+      <p className="mt-7 text-center text-sm text-[#f2e3d0]/50">
+        Sudah punya akun?{" "}
+        <Link
+          to="/login"
+          className="font-semibold text-[#d5ad68] underline decoration-[#d5ad68]/30 underline-offset-4 transition hover:text-[#edc77f] hover:decoration-[#edc77f]"
+        >
+          Masuk
+        </Link>
+      </p>
     </div>
   );
 }
