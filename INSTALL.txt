@@ -1,23 +1,36 @@
-IMPERIOUS GENERATION — AUTH UI REFRESH
+IMPERVIOUS GENERATION — ADMIN LICENSE QR GENERATOR
 
-Files in this package preserve the existing AuthProvider, auth API,
-Axios client, JWT handling, and register/login request flow.
+Files included:
+- client/src/api/license.api.js
+- client/src/features/license/pages/LicenseCodesPage.jsx
+- client/src/layouts/AdminLayout.jsx
+- client/src/app/router.jsx
 
-Included files (copy relative to project root):
-- client/src/layouts/AuthLayout.jsx
-- client/src/features/auth/pages/LoginPage.jsx
-- client/src/features/auth/pages/RegisterPage.jsx
+INSTALLATION
+1. From the project root, install the QR library:
+   npm install qrcode
 
-Apply on macOS from the project root:
-  unzip -o ~/Downloads/impervious-auth-ui-refresh.zip
+2. Extract this package from the project root:
+   unzip -o ~/Downloads/impervious-license-generator.zip
 
-Then run:
-  npm run lint
-  npm run build
+3. Run:
+   npm run lint
+   npm run build
 
-Important:
-- This is a UI-only refresh.
-- Existing post-login navigation behavior is intentionally unchanged.
-- The existing ADMIN/SUPER_ADMIN redirect to /admin remains; the project
-  router still needs a real /admin route or a separate redirect fix.
-- No environment files, dependencies, credentials, or database files are included.
+ADMIN ROUTES
+- /admin redirects to /admin/licenses
+- /admin/licenses is protected by the existing AdminRoute
+- License generation UI is restricted to SUPER_ADMIN and ADMIN
+- Backend still enforces the generation role independently
+
+QR FORMAT
+- https://www.imperviousgontor7.my.id/license/activate#code=<LICENSE_CODE>
+- Optional VITE_PUBLIC_SITE_URL can override the public site base URL.
+- The code is placed in the URL fragment and is not sent in the HTTP request to the web server.
+
+IMPORTANT
+- Plaintext license codes are returned once by the backend and kept only in page memory.
+- The backend stores the code hash, not the plaintext code.
+- Save/download the generated codes and QR images before leaving or reloading the page.
+- No license history endpoint exists in the current backend, so previously generated plaintext codes cannot be reloaded.
+- Existing News, Agenda, Forum, and Committee navigation items were removed from AdminLayout. Gallery, Contact, and Media are not linked until their admin pages are implemented.
