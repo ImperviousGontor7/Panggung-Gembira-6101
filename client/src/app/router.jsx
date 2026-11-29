@@ -64,23 +64,29 @@ const RegisterPage = lazy(() =>
   import("../features/auth/pages/RegisterPage"),
 );
 
+function isAuthPath(pathname = "") {
+  return pathname === "/login" || pathname === "/register";
+}
+
 // =========================
 // ROUTER
 // =========================
 
 function AppRouter() {
   const location = useLocation();
-  const previousLocationKey = useRef(location.key);
+  const previousPathname = useRef(location.pathname);
   const [isTransitioning, setIsTransitioning] = useState(false);
 
-  // Show the overlay before the browser paints the newly selected route.
-  // This covers Link, NavLink, useNavigate, and browser Back/Forward navigation.
+  // Auth routes intentionally bypass the global page-transition loader.
   useLayoutEffect(() => {
-    if (previousLocationKey.current === location.key) {
+    const previousPath = previousPathname.current;
+    previousPathname.current = location.pathname;
+
+    if (isAuthPath(previousPath) || isAuthPath(location.pathname)) {
+      setIsTransitioning(false);
       return undefined;
     }
 
-    previousLocationKey.current = location.key;
     setIsTransitioning(true);
 
     const timeoutId = window.setTimeout(() => {
@@ -88,14 +94,19 @@ function AppRouter() {
     }, 2000);
 
     return () => window.clearTimeout(timeoutId);
-  }, [location.key]);
+  }, [location.pathname]);
+
+  const showRouteFallback =
+    !isAuthPath(location.pathname) && !isTransitioning;
 
   return (
     <>
-      <PageLoader visible={isTransitioning} />
+      {!isAuthPath(location.pathname) && (
+        <PageLoader visible={isTransitioning} />
+      )}
 
       <Suspense
-        fallback={isTransitioning ? null : <PageLoader visible />}
+        fallback={showRouteFallback ? <PageLoader visible /> : null}
       >
         <Routes location={location}>
           {/* =========================
