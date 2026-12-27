@@ -30,7 +30,7 @@ UPDATE "User" AS u
 SET "role_new" = CASE
   WHEN lower(btrim(u."email")) = 'generasi101gontor7@gmail.com'
     THEN 'ADMIN'::"Role_new"
-  WHEN u."role"::text IN ('SUPER_ADMIN', 'ADMIN', 'EDITOR')
+  WHEN u."role"::text IN ('ADMIN', 'EDITOR', "USER")  -- legacy operational roles')
     THEN 'TEAM'::"Role_new"
   WHEN u."role"::text = 'USER'
     AND EXISTS (
