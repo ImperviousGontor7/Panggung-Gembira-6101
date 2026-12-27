@@ -6,7 +6,8 @@ import { hashPassword } from "../../utils/password.js";
 // CONSTANTS
 // ======================================================
 
-const ROLES = new Set(["SUPER_ADMIN", "ADMIN", "EDITOR", "USER"]);
+const ROLES = new Set(["ADMIN", "TEAM", "MEMBERSHIP", "USER"]);
+const ASSIGNABLE_ROLES = new Set(["TEAM", "USER"]);
 
 const USER_STATUSES = new Set(["ACTIVE", "PENDING", "SUSPENDED", "BANNED"]);
 
@@ -39,6 +40,18 @@ function normalizeRole(role) {
 
   if (!ROLES.has(normalized)) {
     throw new Error("Invalid user role.");
+  }
+
+  return normalized;
+}
+
+function normalizeAssignableRole(role) {
+  const normalized = normalizeRole(role);
+
+  if (normalized && !ASSIGNABLE_ROLES.has(normalized)) {
+    throw new Error(
+      "Role ADMIN hanya dapat diberikan melalui bootstrap pemilik dan MEMBERSHIP hanya melalui aktivasi lisensi.",
+    );
   }
 
   return normalized;
@@ -102,7 +115,7 @@ export async function createUser(data) {
 
     fullName: normalizeString(data?.fullName),
 
-    role: normalizeRole(data?.role) ?? "USER",
+    role: normalizeAssignableRole(data?.role) ?? "USER",
 
     status: normalizeStatus(data?.status) ?? "ACTIVE",
   });
@@ -114,6 +127,10 @@ export async function createUser(data) {
 
 export async function getUserById(id) {
   return userRepository.findUserById(normalizeId(id), false);
+}
+
+export async function getActiveUserById(id) {
+  return userRepository.findActiveUserById(normalizeId(id));
 }
 
 export async function getUserByEmail(email, options = {}) {
@@ -171,6 +188,8 @@ export async function getUsers(options = {}) {
     role: normalizeRole(options.role),
 
     status: normalizeStatus(options.status),
+
+    isActive: options.isActive,
   });
 }
 
@@ -216,7 +235,7 @@ export async function updateUser(id, data = {}) {
   }
 
   if (data.role !== undefined) {
-    payload.role = normalizeRole(data.role);
+    payload.role = normalizeAssignableRole(data.role);
   }
 
   if (data.status !== undefined) {
@@ -279,6 +298,7 @@ export default {
   createUser,
 
   getUserById,
+  getActiveUserById,
   getUserByEmail,
   getUserByUsername,
 

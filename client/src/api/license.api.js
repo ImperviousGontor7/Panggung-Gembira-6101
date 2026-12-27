@@ -19,7 +19,7 @@ export async function activateLicense(code) {
   return unwrapResponse(response);
 }
 
-export async function createLicenseCodes(quantity = 1) {
+export async function createLicenseCodes(quantity = 500) {
   const response = await axiosClient.post("/licenses/codes", {
     quantity,
   });

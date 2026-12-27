@@ -3,6 +3,7 @@ import { z } from "zod";
 import {
   USER_LIMITS,
   USER_ROLES,
+  USER_MANAGEABLE_ROLES,
   USER_STATUSES,
 } from "./user.constants.js";
 
@@ -57,6 +58,9 @@ export const passwordSchema =
 
 export const roleSchema =
   z.enum(USER_ROLES);
+
+export const manageableRoleSchema =
+  z.enum(USER_MANAGEABLE_ROLES);
 
 export const statusSchema =
   z.enum(USER_STATUSES);
@@ -121,8 +125,6 @@ export const userCreateSchema =
     isActive:
       z.boolean().optional(),
 
-    role:
-      roleSchema.optional(),
 
     status:
       statusSchema.optional(),
@@ -157,7 +159,7 @@ export const userUpdateSchema =
         z.boolean().optional(),
 
       role:
-        roleSchema.optional(),
+        manageableRoleSchema.optional(),
 
       status:
         statusSchema.optional(),
@@ -209,7 +211,32 @@ export const userListSchema =
 
     status:
       statusSchema.optional(),
+
+    isActive:
+      z.union([
+        z.boolean(),
+        z.enum(["true", "false"]).transform((value) => value === "true"),
+      ]).optional(),
   });
+
+// ======================================================
+// CMS USER MANAGEMENT UPDATE (NO PASSWORD FIELD)
+// ======================================================
+
+export const userManagementUpdateSchema =
+  z.object({
+    username: usernameSchema.optional(),
+    email: emailSchema.optional(),
+    fullName: fullNameSchema,
+    avatar: avatarSchema,
+    bio: bioSchema,
+    isActive: z.boolean().optional(),
+    role: manageableRoleSchema.optional(),
+    status: statusSchema.optional(),
+  }).refine(
+    (data) => Object.keys(data).length > 0,
+    { message: "At least one field must be provided." },
+  );
 
 // ======================================================
 // ROLE UPDATE
@@ -218,7 +245,7 @@ export const userListSchema =
 export const userRoleUpdateSchema =
   z.object({
     role:
-      roleSchema,
+      manageableRoleSchema,
   });
 
 // ======================================================
@@ -253,6 +280,7 @@ export default {
   bioSchema,
   userCreateSchema,
   userUpdateSchema,
+  userManagementUpdateSchema,
   userListSchema,
   userRoleUpdateSchema,
   userStatusUpdateSchema,

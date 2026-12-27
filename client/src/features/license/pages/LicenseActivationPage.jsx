@@ -27,7 +27,7 @@ function getErrorMessage(error) {
 }
 
 export default function LicenseActivationPage() {
-  const { isAuthenticated, loading: authLoading } = useAuth();
+  const { isAuthenticated, loading: authLoading, refreshUser } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -140,7 +140,23 @@ export default function LicenseActivationPage() {
     try {
       const result = await licenseApi.activateLicense(normalizedCode);
       setLicense(result ?? null);
-      setMessage("Lisensi permanen berhasil diaktifkan pada akun ini.");
+
+      // Refresh /auth/me after a successful license activation.
+      // A refresh failure does not undo the committed activation.
+      let userRefreshed = true;
+
+      try {
+        await refreshUser();
+      } catch {
+        userRefreshed = false;
+      }
+
+      setMessage(
+        userRefreshed
+          ? "Lisensi permanen berhasil diaktifkan pada akun ini."
+          : "Lisensi berhasil diaktifkan. Muat ulang halaman untuk memperbarui status akun.",
+      );
+
       setCode("");
     } catch (requestError) {
       setError(getErrorMessage(requestError));

@@ -1,3 +1,4 @@
+
 import { randomBytes, createHash } from "node:crypto";
 
 import * as licenseRepository from "./license.repository.js";
@@ -5,6 +6,7 @@ import * as licenseRepository from "./license.repository.js";
 import {
   LICENSE_CODE_PREFIX,
   LICENSE_CODE_RANDOM_BYTES,
+  LICENSE_CODE_DEFAULT_BATCH,
   LICENSE_CODE_MAX_BATCH,
   LICENSE_CODE_GROUP_LENGTH,
   LICENSE_MESSAGES,
@@ -74,7 +76,6 @@ function generateLicenseCode() {
 
   return {
     code,
-
     codeHash: hashLicenseCode(normalized),
   };
 }
@@ -83,7 +84,10 @@ function generateLicenseCode() {
 // CREATE LICENSE CODES
 // ======================================================
 
-export async function createLicenseCodes(quantity = 1, createdById) {
+export async function createLicenseCodes(
+  quantity = LICENSE_CODE_DEFAULT_BATCH,
+  createdById,
+) {
   const amount = Number(quantity);
 
   if (
@@ -109,22 +113,48 @@ export async function createLicenseCodes(quantity = 1, createdById) {
 
   const records = generatedCodes.map((item) => ({
     codeHash: item.codeHash,
-
     createdById,
   }));
 
-  const createdRecords = await licenseRepository.createLicenseCodes(records);
+  // ----------------------------------------------------
+  // BULK INSERT
+  // ----------------------------------------------------
+
+  const createdRecords =
+    await licenseRepository.createLicenseCodes(records);
+
+  // ----------------------------------------------------
+  // MATCH RECORDS BY HASH
+  // ----------------------------------------------------
+
+  // Prisma tidak menjamin urutan hasil bulk insert.
+  // Karena itu, jangan mencocokkan berdasarkan indeks.
+  const recordsByHash = new Map(
+    createdRecords.map((record) => [
+      record.codeHash,
+      record,
+    ]),
+  );
+
+  const returnedCodes = generatedCodes.map((item) => {
+    const record = recordsByHash.get(item.codeHash);
+
+    if (!record) {
+      throw new Error(
+        "Sebagian data kode lisensi tidak ditemukan setelah penyimpanan.",
+      );
+    }
+
+    return {
+      id: record.id,
+      code: item.code,
+      createdAt: record.createdAt,
+    };
+  });
 
   return {
-    count: createdRecords.length,
-
-    codes: createdRecords.map((record, index) => ({
-      id: record.id,
-
-      code: generatedCodes[index].code,
-
-      createdAt: record.createdAt,
-    })),
+    count: returnedCodes.length,
+    codes: returnedCodes,
   };
 }
 
@@ -141,7 +171,6 @@ export async function getMyLicense(userId) {
 
   return {
     active: Boolean(license),
-
     license,
   };
 }
@@ -164,7 +193,6 @@ export async function activateUserLicense(userId, code) {
   try {
     result = await licenseRepository.activateLicense({
       userId,
-
       codeHash,
     });
   } catch (error) {
@@ -177,7 +205,10 @@ export async function activateUserLicense(userId, code) {
         await licenseRepository.findLicenseByUserId(userId);
 
       if (existingLicense) {
-        throw createLicenseError(LICENSE_MESSAGES.ALREADY_LICENSED, 409);
+        throw createLicenseError(
+          LICENSE_MESSAGES.ALREADY_LICENSED,
+          409,
+        );
       }
     }
 
@@ -185,24 +216,27 @@ export async function activateUserLicense(userId, code) {
   }
 
   if (result.status === "ALREADY_LICENSED") {
-    throw createLicenseError(LICENSE_MESSAGES.ALREADY_LICENSED, 409);
+    throw createLicenseError(
+      LICENSE_MESSAGES.ALREADY_LICENSED,
+      409,
+    );
   }
 
   if (result.status === "INVALID_CODE") {
-    throw createLicenseError(LICENSE_MESSAGES.INVALID_CODE, 400);
+    throw createLicenseError(
+      LICENSE_MESSAGES.INVALID_CODE,
+      400,
+    );
   }
 
   return {
     message: LICENSE_MESSAGES.ACTIVATION_SUCCESS,
-
     license: result.license,
   };
 }
 
 export default {
   createLicenseCodes,
-
   getMyLicense,
-
   activateUserLicense,
 };

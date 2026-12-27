@@ -124,7 +124,7 @@ function Home() {
   if (!mainSlides.length) return null;
 
   return (
-    <div id="view-beranda" className="view-pane active">
+    <div id="view-beranda" className="view-pane active ig-home-page">
       {/* ========================================== */}
       {/* MAIN SLIDER - IMPERVIOUS CINEMATIC */}
       {/* ========================================== */}
@@ -135,6 +135,7 @@ function Home() {
 
       <section
         className="
+          ig-home-hero
           relative
           min-w-full shrink-0
           overflow-hidden
@@ -209,6 +210,7 @@ function Home() {
 
                 <div
                   className="
+                ig-home-hero-content
                 absolute inset-0 z-10
                 flex h-full w-full
                 items-center
@@ -220,6 +222,7 @@ function Home() {
                     to={slide.link || slide.buttonPrimary?.href || "/performances"}
                     aria-label={`Buka detail ${slide.title}`}
                     className="
+                  ig-home-hero-link
                   pointer-events-auto
                   group
                   flex w-full
@@ -240,6 +243,7 @@ function Home() {
 
                     <div
                       className="
+                    ig-home-hero-meta
                     mb-7
                     flex w-full
                     flex-wrap
@@ -429,7 +433,7 @@ function Home() {
                     {/* 05. READ MORE BUTTON */}
                     {/* ========================================== */}
 
-                    <div className="mt-10">
+                    <div className="ig-home-hero-cta mt-10">
                       <span
                         className="
                       pointer-events-auto
@@ -609,6 +613,7 @@ function Home() {
 
         <div
           className="
+        ig-home-hero-dots
         absolute bottom-2 left-1/2 z-20
         flex -translate-x-1/2
         items-center gap-2.5
@@ -656,15 +661,17 @@ function Home() {
 
       <div
         className="
+        ig-home-collection
         relative z-10 mx-auto
         my-[clamp(4.5rem,7.5vw,15rem)]
         w-full max-w-500
         px-5 sm:px-8
       "
       >
-        <div className="mx-auto my-8 w-full sm:my-10 lg:my-12">
+        <div className="ig-home-collection-inner mx-auto my-8 w-full sm:my-10 lg:my-12">
           <h3
             className="
+              ig-home-collection-heading
               mb-4
               text-[clamp(1.25rem,2vw,2.5rem)]
               sm:mb-5
@@ -675,6 +682,7 @@ function Home() {
 
           <div
             className="
+              ig-home-collection-scroll
               scrollbar-hidden
               overflow-x-auto overflow-y-hidden
               scroll-smooth
@@ -684,6 +692,7 @@ function Home() {
           >
             <div
               className="
+                ig-home-collection-track
                 mx-0 flex w-max min-w-full
                 items-stretch
                 gap-4
@@ -698,6 +707,7 @@ function Home() {
                   onMouseMove={handleMove}
                   onMouseLeave={handleLeave}
                   className="
+    ig-home-collection-card
     relative isolate shrink-0
     snap-start
 
@@ -747,6 +757,7 @@ function Home() {
                   {/* BADGES - FLEX COLUMN */}
                   <div
                     className="
+    ig-home-card-badges
     absolute inset-x-4 bottom-42 z-20
     flex flex-col gap-2
 
@@ -814,6 +825,7 @@ function Home() {
                   {/* BOTTOM CONTENT */}
                   <div
                     className="
+      ig-home-card-copy
       absolute inset-x-0 bottom-0 z-10
 
       grid
@@ -866,15 +878,17 @@ function Home() {
 
       <div
         className="
+        ig-home-collection
         relative z-10 mx-auto
         my-[clamp(4.5rem,7.5vw,15rem)]
         w-full max-w-500
         px-5 sm:px-8
       "
       >
-        <div className="mx-auto my-8 w-full sm:my-10 lg:my-12">
+        <div className="ig-home-collection-inner mx-auto my-8 w-full sm:my-10 lg:my-12">
           <h3
             className="
+              ig-home-collection-heading
               mb-4
               text-[clamp(1.25rem,2vw,2.5rem)]
               sm:mb-5
@@ -885,6 +899,7 @@ function Home() {
 
           <div
             className="
+              ig-home-collection-scroll
               scrollbar-hidden
               overflow-x-auto overflow-y-hidden
               scroll-smooth
@@ -894,6 +909,7 @@ function Home() {
           >
             <div
               className="
+                ig-home-collection-track
                 mx-0 flex w-max min-w-full
                 items-stretch
                 gap-4
@@ -908,7 +924,7 @@ function Home() {
                   onMouseMove={handleMove}
                   onMouseLeave={handleLeave}
                   className="
-    glow-card isolate shrink-0
+    ig-home-collection-card glow-card isolate shrink-0
     snap-start
 
     w-[clamp(18.5rem,30vw,31rem)]
@@ -957,6 +973,7 @@ function Home() {
                   {/* BADGES - FLEX COLUMN */}
                   <div
                     className="
+    ig-home-card-badges
     absolute inset-x-4 bottom-42 z-20
     flex flex-col gap-2
 
@@ -1024,6 +1041,7 @@ function Home() {
                   {/* BOTTOM CONTENT */}
                   <div
                     className="
+      ig-home-card-copy
       absolute inset-x-0 bottom-0 z-10
 
       grid
@@ -1076,6 +1094,7 @@ function Home() {
 
       <div
         className="
+        ig-home-root-slider-wrap
         relative z-10 mx-auto
         my-[clamp(4.5rem,7.5vw,15rem)]
         w-full max-w-500
@@ -1084,6 +1103,7 @@ function Home() {
       >
         <section
           className="
+            ig-home-root-slider
             relative
             aspect-video
             w-full
@@ -1305,9 +1325,10 @@ function Home() {
         px-5 sm:px-8
       "
       >
-        <div className="mx-auto my-8 w-full sm:my-10 lg:my-12">
+        <div className="ig-home-collection-inner mx-auto my-8 w-full sm:my-10 lg:my-12">
           <h3
             className="
+              ig-home-collection-heading
               mb-4
               text-[clamp(1.25rem,2vw,2.5rem)]
               sm:mb-5
@@ -1318,6 +1339,7 @@ function Home() {
 
           <div
             className="
+              ig-home-collection-scroll
               scrollbar-hidden
               overflow-x-auto overflow-y-hidden
               scroll-smooth
@@ -1327,6 +1349,7 @@ function Home() {
           >
             <div
               className="
+                ig-home-collection-track
                 mx-0 flex w-max min-w-full
                 items-stretch
                 gap-4
@@ -1341,7 +1364,7 @@ function Home() {
                   onMouseMove={handleMove}
                   onMouseLeave={handleLeave}
                   className="
-    glow-card isolate shrink-0
+    ig-home-collection-card glow-card isolate shrink-0
     snap-start
 
     w-[clamp(18.5rem,30vw,31rem)]
@@ -1390,6 +1413,7 @@ function Home() {
                   {/* BADGES - FLEX COLUMN */}
                   <div
                     className="
+    ig-home-card-badges
     absolute inset-x-4 bottom-42 z-20
     flex flex-col gap-2
 
@@ -1457,6 +1481,7 @@ function Home() {
                   {/* BOTTOM CONTENT */}
                   <div
                     className="
+      ig-home-card-copy
       absolute inset-x-0 bottom-0 z-10
 
       grid

@@ -1,88 +1,59 @@
-export const ROLES =
-  Object.freeze({
-    SUPER_ADMIN:
-      "SUPER_ADMIN",
+// ======================================================
+// APPLICATION ROLES
+// ======================================================
 
-    ADMIN:
-      "ADMIN",
+// The only account allowed to hold the ADMIN role.
+export const ADMIN_OWNER_EMAIL = "generasi101gontor7@gmail.com";
 
-    EDITOR:
-      "EDITOR",
+export const ROLES = Object.freeze({
+  ADMIN: "ADMIN",
+  TEAM: "TEAM",
+  MEMBERSHIP: "MEMBERSHIP",
+  USER: "USER",
+});
 
-    USER:
-      "USER",
-  });
+export const AUTHENTICATED_ROLES = Object.freeze([
+  ROLES.ADMIN,
+  ROLES.TEAM,
+  ROLES.MEMBERSHIP,
+  ROLES.USER,
+]);
 
-export const AUTHENTICATED_ROLES =
-  Object.freeze([
-    ROLES.SUPER_ADMIN,
+// Only ADMIN may generate permanent license codes or manage owner-level settings.
+export const ADMIN_ROLES = Object.freeze([ROLES.ADMIN]);
 
-    ROLES.ADMIN,
+// ADMIN and TEAM may enter the CMS.
+export const CMS_ROLES = Object.freeze([ROLES.ADMIN, ROLES.TEAM]);
 
-    ROLES.EDITOR,
+export const MEMBERSHIP_ROLES = Object.freeze([ROLES.MEMBERSHIP]);
+export const USER_ROLES = Object.freeze([ROLES.USER]);
 
-    ROLES.USER,
-  ]);
-
-export const ADMIN_ROLES =
-  Object.freeze([
-    ROLES.SUPER_ADMIN,
-
-    ROLES.ADMIN,
-  ]);
-
-export const CMS_ROLES =
-  Object.freeze([
-    ROLES.SUPER_ADMIN,
-
-    ROLES.ADMIN,
-
-    ROLES.EDITOR,
-  ]);
-
-export const USER_ROLES =
-  Object.freeze([
-    ROLES.USER,
-  ]);
-
-export function isValidRole(
-  role,
-) {
-  return AUTHENTICATED_ROLES.includes(
-    role,
-  );
+export function isValidRole(role) {
+  return AUTHENTICATED_ROLES.includes(role);
 }
 
-export function isAdminRole(
-  role,
-) {
-  return ADMIN_ROLES.includes(
-    role,
-  );
+export function isAdminRole(role) {
+  return ADMIN_ROLES.includes(role);
 }
 
-export function isCmsRole(
-  role,
-) {
-  return CMS_ROLES.includes(
-    role,
-  );
+export function isCmsRole(role) {
+  return CMS_ROLES.includes(role);
+}
+
+export function isMembershipRole(role) {
+  return MEMBERSHIP_ROLES.includes(role);
 }
 
 export default {
+  ADMIN_OWNER_EMAIL,
   ROLES,
-
   AUTHENTICATED_ROLES,
-
   ADMIN_ROLES,
-
   CMS_ROLES,
-
+  MEMBERSHIP_ROLES,
   USER_ROLES,
-
   isValidRole,
-
   isAdminRole,
-
   isCmsRole,
+  isMembershipRole,
 };

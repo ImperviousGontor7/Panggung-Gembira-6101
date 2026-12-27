@@ -521,9 +521,9 @@ model Home {
 // ======================================================
 
 enum Role {
-  SUPER_ADMIN
   ADMIN
-  EDITOR
+  TEAM
+  MEMBERSHIP
   USER
 }
 

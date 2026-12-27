@@ -22,7 +22,7 @@ export default function Login() {
   useEffect(() => {
     if (!authLoading && user) {
       const nextPath =
-        user.role === "SUPER_ADMIN" || user.role === "ADMIN"
+        ["ADMIN", "TEAM"].includes(user.role)
           ? "/admin"
           : "/";
 
@@ -43,7 +43,7 @@ export default function Login() {
     try {
       const result = await login(form.email, form.password);
       const nextPath =
-        result?.user?.role === "SUPER_ADMIN" || result?.user?.role === "ADMIN"
+        ["ADMIN", "TEAM"].includes(result?.user?.role)
           ? "/admin"
           : "/";
 

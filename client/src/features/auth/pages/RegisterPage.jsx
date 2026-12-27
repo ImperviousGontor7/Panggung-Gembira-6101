@@ -24,7 +24,7 @@ export default function Register() {
   useEffect(() => {
     if (!authLoading && user) {
       const nextPath =
-        user.role === "SUPER_ADMIN" || user.role === "ADMIN"
+        ["ADMIN", "TEAM"].includes(user.role)
           ? "/admin"
           : "/";
 
@@ -67,10 +67,10 @@ export default function Register() {
         <p className="text-[clamp(0.78rem,0.68rem+0.3vw,0.95rem)] font-semibold uppercase tracking-[0.22em] text-[#d5ad68]/80">
           Create Account
         </p>
-        <h1 className="mt-2 text-[clamp(1.8rem,1.45rem+1.15vw,2.45rem)] font-semibold tracking-tight text-[#f2e3d0]">
+        <h1 className="mt-2 text-[clamp(1.8rem,1.45rem+1.15vw,2.45rem)] font-semibold tracking-tight text-antiquewhite">
           Buat akun
         </h1>
-        <p className="mt-2 text-[clamp(0.95rem,0.84rem+0.35vw,1.12rem)] leading-7 text-[#f2e3d0]/65">
+        <p className="mt-2 text-[clamp(0.95rem,0.84rem+0.35vw,1.12rem)] leading-7 text-antiquewhite/65/65">
           Lengkapi data berikut untuk membuat akun Impervious Generation.
         </p>
       </div>
@@ -78,7 +78,7 @@ export default function Register() {
       {message && (
         <div
           role="alert"
-          className="mb-5 rounded-xl border border-red-300/15 bg-red-400/[0.06] px-4 py-3 text-[clamp(0.88rem,0.8rem+0.25vw,1rem)] leading-6 text-red-200"
+          className="mb-5 rounded-xl border border-red-300/15 bg-red-400/6 px-4 py-3 text-[clamp(0.88rem,0.8rem+0.25vw,1rem)] leading-6 text-red-200"
         >
           {message}
         </div>
@@ -88,7 +88,7 @@ export default function Register() {
         <div>
           <label
             htmlFor="register-username"
-            className="mb-2 block text-[clamp(0.88rem,0.8rem+0.25vw,1rem)] font-medium text-[#f2e3d0]/80"
+            className="mb-2 block text-[clamp(0.88rem,0.8rem+0.25vw,1rem)] font-medium text-antiquewhite/80"
           >
             Username
           </label>
@@ -109,7 +109,7 @@ export default function Register() {
         <div>
           <label
             htmlFor="register-email"
-            className="mb-2 block text-[clamp(0.88rem,0.8rem+0.25vw,1rem)] font-medium text-[#f2e3d0]/80"
+            className="mb-2 block text-[clamp(0.88rem,0.8rem+0.25vw,1rem)] font-medium text-antiquewhite/80"
           >
             Email
           </label>
@@ -130,7 +130,7 @@ export default function Register() {
         <div>
           <label
             htmlFor="register-password"
-            className="mb-2 block text-[clamp(0.88rem,0.8rem+0.25vw,1rem)] font-medium text-[#f2e3d0]/80"
+            className="mb-2 block text-[clamp(0.88rem,0.8rem+0.25vw,1rem)] font-medium text-antiquewhite/80"
           >
             Password
           </label>
@@ -150,7 +150,7 @@ export default function Register() {
         <div>
           <label
             htmlFor="register-confirm-password"
-            className="mb-2 block text-[clamp(0.88rem,0.8rem+0.25vw,1rem)] font-medium text-[#f2e3d0]/80"
+            className="mb-2 block text-[clamp(0.88rem,0.8rem+0.25vw,1rem)] font-medium text-antiquewhite/80"
           >
             Konfirmasi password
           </label>
@@ -176,7 +176,7 @@ export default function Register() {
         </button>
       </form>
 
-      <p className="mt-7 text-center text-[clamp(0.9rem,0.82rem+0.28vw,1.05rem)] text-[#f2e3d0]/60">
+      <p className="mt-7 text-center text-[clamp(0.9rem,0.82rem+0.28vw,1.05rem)] text-antiquewhite/60">
         Sudah punya akun?{" "}
         <Link
           to="/login"
