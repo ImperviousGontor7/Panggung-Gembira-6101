@@ -6,7 +6,8 @@ export const LICENSE_CODE_PREFIX = "IG7";
 
 export const LICENSE_CODE_RANDOM_BYTES = 16;
 
-export const LICENSE_CODE_MAX_BATCH = 50;
+export const LICENSE_CODE_DEFAULT_BATCH = 500;
+export const LICENSE_CODE_MAX_BATCH = 500;
 
 export const LICENSE_CODE_GROUP_LENGTH = 4;
 

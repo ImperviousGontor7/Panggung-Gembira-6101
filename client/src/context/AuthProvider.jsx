@@ -535,6 +535,7 @@ export default function AuthProvider({
 
       refreshAuth,
       checkAuth,
+      refreshUser: loadCurrentUser,
 
       clearSession,
 
@@ -548,6 +549,7 @@ export default function AuthProvider({
       logout,
       refreshAuth,
       checkAuth,
+      loadCurrentUser,
       clearSession,
       safeSetUser,
     ]

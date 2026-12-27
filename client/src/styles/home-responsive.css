@@ -1,0 +1,259 @@
+/* =========================================================
+   IMPERVIOUS HOME — RESPONSIVE PORTRAIT LAYOUT
+   Only affects portrait phones and tablets (up to 1024px).
+   Landscape and desktop layouts retain their existing styling.
+   ========================================================= */
+
+@media screen and (orientation: portrait) and (max-width: 1100px) {
+  .ig-home-page {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Keep the fixed bottom bar clear of the final footer content too. */
+  #root footer {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* Give the lead carousel a controlled, viewport-aware height. */
+  .ig-home-hero {
+    height: clamp(500px, 72vh, 820px) !important;
+    height: clamp(500px, 72svh, 820px) !important;
+    min-height: 0 !important;
+    aspect-ratio: auto !important;
+  }
+
+  .ig-home-hero > div:first-of-type,
+  .ig-home-hero article {
+    min-height: 0;
+  }
+
+  .ig-home-hero-content {
+    padding: clamp(82px, 11svh, 126px)
+      clamp(38px, 6.5vw, 72px)
+      clamp(54px, 8svh, 84px) !important;
+  }
+
+  .ig-home-hero-link {
+    width: 100%;
+    max-width: min(82vw, 660px) !important;
+  }
+
+  .ig-home-hero-meta {
+    margin-bottom: clamp(16px, 2.2svh, 24px) !important;
+    gap: 8px 14px !important;
+  }
+
+  .ig-home-hero-cta {
+    margin-top: clamp(20px, 3svh, 28px) !important;
+  }
+
+  .ig-home-hero-cta > span {
+    min-height: 46px;
+    gap: 20px;
+    padding: 10px 16px;
+    font-size: 10px;
+  }
+
+  .ig-home-hero > button {
+    width: 34px;
+    height: 34px;
+  }
+
+  .ig-home-hero-dots {
+    bottom: max(12px, env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* Collection spacing is tighter and scales with viewport height. */
+  .ig-home-collection {
+    margin-block: clamp(24px, 4vh, 46px) !important;
+    margin-block: clamp(24px, 4svh, 46px) !important;
+    padding-inline: clamp(16px, 3.8vw, 36px) !important;
+  }
+
+  .ig-home-collection-inner {
+    margin-block: 12px !important;
+  }
+
+  .ig-home-collection-scroll {
+    padding-block: 10px !important;
+    overscroll-behavior-inline: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .ig-home-collection-track {
+    gap: clamp(12px, 2vw, 20px) !important;
+  }
+
+  .ig-home-collection-card {
+    width: clamp(190px, 31vw, 280px) !important;
+    aspect-ratio: 4 / 5 !important;
+    border-radius: 20px !important;
+  }
+
+  .ig-home-card-badges {
+    right: 12px !important;
+    bottom: clamp(106px, 31%, 140px) !important;
+    left: 12px !important;
+    gap: 6px !important;
+  }
+
+  .ig-home-card-badges > span {
+    min-height: 26px;
+    max-width: 88%;
+    padding: 5px 9px;
+    border-radius: 7px;
+    font-size: 10px;
+    line-height: 1.3;
+  }
+
+  .ig-home-card-copy {
+    grid-template-rows: 36px 44px !important;
+    gap: 4px !important;
+    padding: 12px !important;
+  }
+
+  /* The secondary feature remains a readable, touch-friendly panel. */
+  .ig-home-root-slider-wrap {
+    margin-block: clamp(32px, 5vh, 58px) !important;
+    margin-block: clamp(32px, 5svh, 58px) !important;
+    padding-inline: clamp(16px, 3.8vw, 36px) !important;
+  }
+
+  .ig-home-root-slider {
+    aspect-ratio: 16 / 9 !important;
+    min-height: 0 !important;
+    border-radius: 22px !important;
+  }
+
+  /* Mobile/tablet portrait top navigation. */
+  .ig-mobile-topbar {
+    height: 68px !important;
+    padding-inline: clamp(12px, 2vw, 24px) !important;
+  }
+
+  .ig-mobile-logo {
+    width: clamp(38px, 5.5vw, 52px) !important;
+    height: clamp(38px, 5.5vw, 52px) !important;
+  }
+
+  .ig-mobile-actions {
+    gap: clamp(5px, 0.9vw, 10px) !important;
+  }
+
+  .ig-mobile-search-button {
+    width: clamp(38px, 5vw, 48px) !important;
+    height: clamp(38px, 5vw, 48px) !important;
+  }
+
+  .ig-mobile-search-button svg {
+    width: 20px !important;
+    height: 20px !important;
+  }
+
+  .ig-mobile-account-button {
+    height: clamp(38px, 4.6vw, 44px);
+    max-width: clamp(112px, 16vw, 168px);
+    gap: 7px;
+    padding-inline: 6px 8px;
+  }
+
+  .ig-mobile-account-avatar {
+    width: 28px;
+    height: 28px;
+    font-size: 11px;
+  }
+
+  .ig-mobile-account-name {
+    max-width: clamp(48px, 8vw, 86px);
+    font-size: 9px;
+    line-height: 1.15;
+  }
+
+  .ig-mobile-account-role {
+    font-size: 7px;
+    line-height: 1.15;
+  }
+
+  .ig-mobile-account-chevron {
+    width: 12px;
+    height: 12px;
+  }
+
+  /* Bottom navigation respects notches and home-indicator areas. */
+  .ig-mobile-bottom-nav {
+    bottom: max(8px, env(safe-area-inset-bottom, 0px)) !important;
+    left: clamp(8px, 1.6vw, 18px) !important;
+    right: clamp(8px, 1.6vw, 18px) !important;
+    height: clamp(52px, 5.5svh, 64px) !important;
+    gap: 6px !important;
+    padding: 5px clamp(7px, 1.2vw, 14px) !important;
+  }
+
+  .ig-mobile-bottom-nav a {
+    min-width: 0;
+    height: 100% !important;
+    min-height: 42px;
+    gap: 3px !important;
+  }
+
+  .ig-mobile-bottom-nav a svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .ig-mobile-bottom-nav a span {
+    font-size: 8px;
+    line-height: 1.15;
+    letter-spacing: 0.8px;
+  }
+}
+
+/* Narrow phones: slightly smaller cards and a shorter first viewport. */
+@media screen and (orientation: portrait) and (max-width: 600px) {
+  .ig-home-hero {
+    height: clamp(470px, 72svh, 650px) !important;
+  }
+
+  .ig-home-hero-content {
+    padding-inline: clamp(38px, 9vw, 48px) !important;
+  }
+
+  .ig-home-hero-link {
+    max-width: min(84vw, 430px) !important;
+  }
+
+  .ig-home-collection-card {
+    width: clamp(188px, 45vw, 224px) !important;
+    border-radius: 18px !important;
+  }
+
+  .ig-home-card-copy {
+    grid-template-rows: 34px 42px !important;
+    padding: 10px !important;
+  }
+
+  .ig-home-card-badges {
+    bottom: 108px !important;
+  }
+
+  .ig-home-root-slider {
+    aspect-ratio: 16 / 9 !important;
+    min-height: 0 !important;
+  }
+}
+
+/* Compact phones with limited vertical space. */
+@media screen and (orientation: portrait) and (max-width: 380px) {
+  .ig-home-hero {
+    height: clamp(440px, 70svh, 560px) !important;
+  }
+
+  .ig-home-hero-meta {
+    gap: 7px 10px !important;
+  }
+
+  .ig-home-collection-card {
+    width: 184px !important;
+  }
+
+}

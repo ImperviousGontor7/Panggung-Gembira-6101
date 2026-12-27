@@ -45,7 +45,7 @@ const testPassword =
 const accounts = {
   admin: {
     username: `lic_admin_${uniqueId.slice(0, 12)}`,
-    email: `license.admin.${uniqueId}@example.invalid`,
+    email: "generasi101gontor7@gmail.com",
     role: "ADMIN",
   },
 
@@ -65,6 +65,12 @@ const accounts = {
     username: `lic_user_c_${uniqueId.slice(0, 12)}`,
     email: `license.user.c.${uniqueId}@example.invalid`,
     role: "USER",
+  },
+
+  team: {
+    username: `lic_team_${uniqueId.slice(0, 12)}`,
+    email: `license.team.${uniqueId}@example.invalid`,
+    role: "TEAM",
   },
 };
 
@@ -176,6 +182,29 @@ describe.skipIf(!integrationEnabled)(
       await prisma.$connect();
 
       databaseConnected = true;
+
+      const schemaRows = await prisma.$queryRaw`
+        SELECT current_schema() AS schema_name
+      `;
+
+      const schemaName = schemaRows[0]?.schema_name;
+
+      if (schemaName !== "impervious_role_test_20261130") {
+        throw new Error(
+          `License integration test refused to run in schema "${schemaName}". Expected impervious_role_test_20261130.`,
+        );
+      }
+
+      const existingOwner = await prisma.user.findUnique({
+        where: { email: accounts.admin.email },
+        select: { id: true },
+      });
+
+      if (existingOwner) {
+        throw new Error(
+          "Designated ADMIN already exists in test schema. Inspect test data before rerunning.",
+        );
+      }
 
       const passwordHash =
         await hashPassword(testPassword);
@@ -316,6 +345,21 @@ describe.skipIf(!integrationEnabled)(
       expect(response.body.success).toBe(false);
     });
 
+    it("should reject license generation by TEAM role", async () => {
+      const response = await request(app)
+        .post("/api/licenses/codes")
+        .set(
+          "Authorization",
+          getAuthorization("team"),
+        )
+        .send({
+          quantity: 1,
+        });
+
+      expect(response.status).toBe(403);
+      expect(response.body.success).toBe(false);
+    });
+
     // ==================================================
     // TEST 3: ADMIN GENERATES LICENSE CODES
     // ==================================================
@@ -328,14 +372,14 @@ describe.skipIf(!integrationEnabled)(
           getAuthorization("admin"),
         )
         .send({
-          quantity: 3,
+          quantity: 5,
         });
 
       expectSuccessfulResponse(response, 201);
 
-      expect(response.body.data.count).toBe(3);
+      expect(response.body.data.count).toBe(5);
 
-      expect(response.body.data.codes).toHaveLength(3);
+      expect(response.body.data.codes).toHaveLength(5);
 
       generatedCodes =
         response.body.data.codes;
@@ -434,6 +478,13 @@ describe.skipIf(!integrationEnabled)(
       expect(
         savedLicense.licenseCodeId,
       ).toBe(savedCode.id);
+
+      const savedUser = await prisma.user.findUnique({
+        where: { id: testUserIds[1] },
+        select: { role: true },
+      });
+
+      expect(savedUser?.role).toBe("MEMBERSHIP");
     }, 30_000);
 
     // ==================================================
@@ -565,5 +616,61 @@ describe.skipIf(!integrationEnabled)(
         userId: testUserIds[1],
       });
     });
+
+    // ==================================================
+    // TEST 10: TEAM RETAINS ROLE AFTER LICENSE ACTIVATION
+    // ==================================================
+
+    it("should allow TEAM to activate a license without changing its role", async () => {
+      const response = await request(app)
+        .post("/api/licenses/activate")
+        .set("Authorization", getAuthorization("team"))
+        .send({
+          code: generatedCodes[3].code,
+        });
+
+      expectSuccessfulResponse(response);
+
+      const savedUser = await prisma.user.findUnique({
+        where: { id: testUserIds[4] },
+        select: { role: true },
+      });
+
+      expect(savedUser?.role).toBe("TEAM");
+
+      const savedLicense = await prisma.license.findUnique({
+        where: { userId: testUserIds[4] },
+      });
+
+      expect(savedLicense).not.toBeNull();
+    }, 30_000);
+
+    // ==================================================
+    // TEST 11: ADMIN RETAINS ROLE AFTER LICENSE ACTIVATION
+    // ==================================================
+
+    it("should allow ADMIN to activate a license without changing its role", async () => {
+      const response = await request(app)
+        .post("/api/licenses/activate")
+        .set("Authorization", getAuthorization("admin"))
+        .send({
+          code: generatedCodes[4].code,
+        });
+
+      expectSuccessfulResponse(response);
+
+      const savedUser = await prisma.user.findUnique({
+        where: { id: testUserIds[0] },
+        select: { role: true },
+      });
+
+      expect(savedUser?.role).toBe("ADMIN");
+
+      const savedLicense = await prisma.license.findUnique({
+        where: { userId: testUserIds[0] },
+      });
+
+      expect(savedLicense).not.toBeNull();
+    }, 30_000);
   },
 );

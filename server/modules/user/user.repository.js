@@ -44,6 +44,21 @@ export async function findUserById(id, includeSensitive = false) {
   });
 }
 
+// Used by CMS detail/update endpoints so soft-deleted accounts are not exposed.
+export async function findActiveUserById(id) {
+  if (!id) {
+    return null;
+  }
+
+  return prisma.user.findFirst({
+    where: {
+      id,
+      deletedAt: null,
+    },
+    select: userPublicSelect,
+  });
+}
+
 export async function findUserByEmail(email, includeSensitive = false) {
   if (!email) {
     return null;
@@ -360,6 +375,7 @@ export function sanitizeUser(user) {
 
 export default {
   findUserById,
+  findActiveUserById,
   findUserByEmail,
   findUserByUsername,
 

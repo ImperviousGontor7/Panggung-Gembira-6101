@@ -5,8 +5,20 @@ import QRCode from "qrcode";
 import { createLicenseCodes } from "../../../api/license.api.js";
 import { useAuth } from "../../../context/useAuth.js";
 
-const MAX_BATCH = 50;
-const LICENSE_ADMIN_ROLES = new Set(["SUPER_ADMIN", "ADMIN"]);
+const MAX_BATCH = 500;
+const DEFAULT_BATCH = 500;
+const QR_BATCH_SIZE = 10;
+
+const QR_OPTIONS = {
+  errorCorrectionLevel: "M",
+  margin: 2,
+  width: 360,
+  color: {
+    dark: "#160e07",
+    light: "#ffffff",
+  },
+};
+const LICENSE_ADMIN_ROLES = new Set(["ADMIN"]);
 const DEFAULT_PUBLIC_SITE_URL = "https://www.imperviousgontor7.my.id";
 
 function getPublicSiteUrl() {
@@ -38,20 +50,26 @@ function downloadBlob(content, filename, type) {
 
   anchor.href = objectUrl;
   anchor.download = filename;
+
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();
-  URL.revokeObjectURL(objectUrl);
+
+  window.setTimeout(() => {
+    URL.revokeObjectURL(objectUrl);
+  }, 1000);
 }
 
 export default function LicenseCodesPage() {
   const { user, loading: authLoading } = useAuth();
-  const [quantity, setQuantity] = useState("1");
+  const [quantity, setQuantity] = useState(String(DEFAULT_BATCH));
   const [codes, setCodes] = useState([]);
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [copiedCodeId, setCopiedCodeId] = useState(null);
+  const [qrProgress, setQrProgress] = useState(0);
+  const [qrTotal, setQrTotal] = useState(0);
 
   if (authLoading) {
     return (
@@ -65,28 +83,45 @@ export default function LicenseCodesPage() {
     return <Navigate to="/" replace />;
   }
 
+  const areAllQrsReady =
+    codes.length > 0 &&
+    codes.every((item) => Boolean(item.qrDataUrl));
+
   async function handleGenerate(event) {
     event.preventDefault();
+
     setError("");
     setNotice("");
     setCopiedCodeId(null);
+    setQrProgress(0);
+    setQrTotal(0);
 
     const amount = Number(quantity);
 
-    if (!Number.isInteger(amount) || amount < 1 || amount > MAX_BATCH) {
-      setError(`Jumlah kode harus berupa bilangan bulat antara 1 dan ${MAX_BATCH}.`);
+    if (
+      !Number.isInteger(amount) ||
+      amount < 1 ||
+      amount > MAX_BATCH
+    ) {
+      setError(
+        `Jumlah kode harus berupa bilangan bulat antara 1 dan ${MAX_BATCH}.`,
+      );
       return;
     }
 
     setGenerating(true);
 
     try {
+      // ----------------------------------------------
+      // REQUEST LICENSE CODES
+      // ----------------------------------------------
+
       const result = await createLicenseCodes(amount);
       const generated = Array.isArray(result?.codes) ? result.codes : [];
 
       if (generated.length !== amount) {
         throw new Error(
-          "Server tidak mengembalikan jumlah kode seperti yang diminta. Periksa hasil generator sebelum mencoba lagi.",
+          "Server tidak mengembalikan jumlah kode seperti yang diminta.",
         );
       }
 
@@ -96,40 +131,59 @@ export default function LicenseCodesPage() {
         ...item,
         activationUrl: buildActivationUrl(item.code),
         qrDataUrl: null,
-        qrSvg: null,
       }));
+
       setCodes(initialItems);
+      setQrTotal(amount);
+
+      const qrItems = [...initialItems];
+      let completed = 0;
+
+      // ----------------------------------------------
+      // BATCH QR GENERATION
+      // ----------------------------------------------
 
       try {
-        const qrItems = await Promise.all(
-          initialItems.map(async (item) => {
-            const options = {
-              errorCorrectionLevel: "M",
-              margin: 2,
-              width: 360,
-              color: {
-                dark: "#160e07",
-                light: "#ffffff",
-              },
+        for (
+          let start = 0;
+          start < initialItems.length;
+          start += QR_BATCH_SIZE
+        ) {
+          const batch = initialItems.slice(
+            start,
+            start + QR_BATCH_SIZE,
+          );
+
+          const batchResults = await Promise.all(
+            batch.map((item) =>
+              QRCode.toDataURL(
+                item.activationUrl,
+                QR_OPTIONS,
+              ),
+            ),
+          );
+
+          batchResults.forEach((qrDataUrl, index) => {
+            const position = start + index;
+
+            qrItems[position] = {
+              ...qrItems[position],
+              qrDataUrl,
             };
+          });
 
-            const [qrDataUrl, qrSvg] = await Promise.all([
-              QRCode.toDataURL(item.activationUrl, options),
-              QRCode.toString(item.activationUrl, {
-                ...options,
-                type: "svg",
-              }),
-            ]);
+          completed += batch.length;
 
-            return { ...item, qrDataUrl, qrSvg };
-          }),
+          setQrProgress(completed);
+          setCodes([...qrItems]);
+        }
+
+        setNotice(
+          `${amount} kode lisensi dan QR berhasil dibuat. Simpan seluruh kode sebelum meninggalkan halaman.`,
         );
-
-        setCodes(qrItems);
-        setNotice(`${qrItems.length} kode lisensi berhasil dibuat. Simpan kode dan QR sebelum meninggalkan halaman.`);
       } catch (qrError) {
         setNotice(
-          `Kode berhasil dibuat, tetapi pembuatan gambar QR mengalami kendala: ${qrError.message}. Kode asli tetap ditampilkan; jangan tutup atau muat ulang halaman sebelum menyimpannya.`,
+          `Kode lisensi berhasil dibuat. ${completed} dari ${amount} QR berhasil diproses. QR yang belum tersedia dapat dibuat ketika diunduh. Detail: ${qrError.message}`,
         );
       }
     } catch (requestError) {
@@ -144,35 +198,71 @@ export default function LicenseCodesPage() {
       await navigator.clipboard.writeText(item.code);
       setCopiedCodeId(item.id);
     } catch {
-      setError("Browser tidak mengizinkan akses clipboard. Silakan salin kode secara manual.");
+      setError(
+        "Browser tidak mengizinkan akses clipboard. Silakan salin kode secara manual.",
+      );
     }
   }
 
-  function handleDownloadPng(item) {
-    if (!item.qrDataUrl) return;
+  async function handleDownloadPng(item) {
+    try {
+      const qrDataUrl =
+        item.qrDataUrl ||
+        (await QRCode.toDataURL(
+          item.activationUrl,
+          QR_OPTIONS,
+        ));
 
-    const anchor = document.createElement("a");
-    anchor.href = item.qrDataUrl;
-    anchor.download = `impervious-license-${item.id}.png`;
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
+      if (!item.qrDataUrl) {
+        setCodes((current) =>
+          current.map((currentItem) =>
+            currentItem.id === item.id
+              ? { ...currentItem, qrDataUrl }
+              : currentItem,
+          ),
+        );
+      }
+
+      const anchor = document.createElement("a");
+      anchor.href = qrDataUrl;
+      anchor.download = `impervious-license-${item.id}.png`;
+
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+    } catch (downloadError) {
+      setError(`Gagal membuat PNG: ${downloadError.message}`);
+    }
   }
 
-  function handleDownloadSvg(item) {
-    if (!item.qrSvg) return;
+  async function handleDownloadSvg(item) {
+    try {
+      const qrSvg = await QRCode.toString(
+        item.activationUrl,
+        {
+          ...QR_OPTIONS,
+          type: "svg",
+        },
+      );
 
-    downloadBlob(
-      item.qrSvg,
-      `impervious-license-${item.id}.svg`,
-      "image/svg+xml;charset=utf-8",
-    );
+      downloadBlob(
+        qrSvg,
+        `impervious-license-${item.id}.svg`,
+        "image/svg+xml;charset=utf-8",
+      );
+    } catch (downloadError) {
+      setError(`Gagal membuat SVG: ${downloadError.message}`);
+    }
   }
 
   function handleClearResults() {
+    if (generating) return;
+
     setCodes([]);
     setError("");
-    setNotice("Hasil kode yang ditampilkan telah dibersihkan dari halaman ini. Kode yang sudah dibuat tetap tercatat sebagai hash di database dan tidak dapat diambil kembali.");
+    setNotice(
+      "Hasil kode yang ditampilkan telah dibersihkan dari halaman ini. Kode yang sudah dibuat tetap tercatat sebagai hash di database dan tidak dapat diambil kembali.",
+    );
   }
 
   return (
@@ -187,14 +277,16 @@ export default function LicenseCodesPage() {
               License Code Generator
             </h1>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-white/55">
-              Buat kode lisensi permanen dan QR aktivasi untuk dibagikan kepada pemilik akun.
+              Buat kode lisensi permanen dan QR aktivasi untuk dibagikan kepada
+              pemilik akun.
             </p>
           </div>
           {codes.length > 0 && (
             <button
               type="button"
               onClick={() => window.print()}
-              className="rounded-xl border border-white/10 px-4 py-2.5 text-sm font-medium text-white/80 transition hover:bg-white/10 print:hidden"
+              disabled={generating || !areAllQrsReady}
+              className="rounded-xl border border-white/10 px-4 py-2.5 text-sm font-medium text-white/80 transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40 print:hidden"
             >
               Print QR cards
             </button>
@@ -202,8 +294,11 @@ export default function LicenseCodesPage() {
         </div>
       </header>
 
-      <div className="rounded-2xl border border-amber-300/15 bg-amber-300/[0.06] p-4 text-sm leading-6 text-amber-100/85">
-        <strong className="font-semibold text-amber-100">Penting:</strong> kode asli hanya ditampilkan pada saat pembuatan. Backend menyimpan hash kode, bukan teks aslinya. Salin atau unduh kode dan QR sekarang. Setelah halaman ditutup atau dimuat ulang, kode asli tidak dapat dipulihkan.
+      <div className="rounded-2xl border border-amber-300/15 bg-amber-300/6 p-4 text-sm leading-6 text-amber-100/85">
+        <strong className="font-semibold text-amber-100">Penting:</strong> kode
+        asli hanya ditampilkan pada saat pembuatan. Backend menyimpan hash kode,
+        bukan teks aslinya. Salin atau unduh kode dan QR sekarang. Setelah
+        halaman ditutup atau dimuat ulang, kode asli tidak dapat dipulihkan.
       </div>
 
       <form
@@ -211,7 +306,10 @@ export default function LicenseCodesPage() {
         className="grid gap-4 rounded-2xl border border-white/10 bg-white/[0.035] p-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end"
       >
         <div className="space-y-2">
-          <label htmlFor="license-quantity" className="block text-sm font-medium text-white/80">
+          <label
+            htmlFor="license-quantity"
+            className="block text-sm font-medium text-white/80"
+          >
             Jumlah kode lisensi
           </label>
           <input
@@ -226,7 +324,9 @@ export default function LicenseCodesPage() {
             disabled={generating}
             className="min-h-12 w-full rounded-xl border border-white/10 bg-black/20 px-4 text-base text-white outline-none transition placeholder:text-white/30 focus:border-[#c89b55]/60"
           />
-          <p className="text-xs text-white/40">Minimal 1 dan maksimal {MAX_BATCH} kode per permintaan.</p>
+          <p className="text-xs text-white/40">
+            Minimal 1 dan maksimal {MAX_BATCH} kode per permintaan.
+          </p>
         </div>
         <button
           type="submit"
@@ -237,14 +337,46 @@ export default function LicenseCodesPage() {
         </button>
       </form>
 
+      {generating && (
+        <div className="rounded-xl border border-white/10 bg-white/[0.035] p-4">
+          <div className="flex flex-wrap justify-between gap-2 text-sm">
+            <span className="font-medium text-white/80">
+              {qrTotal > 0
+                ? "Membuat QR aktivasi..."
+                : "Membuat kode lisensi pada server..."}
+            </span>
+
+            {qrTotal > 0 && (
+              <span className="font-mono text-[#c89b55]">
+                {qrProgress} / {qrTotal}
+              </span>
+            )}
+          </div>
+
+          {qrTotal > 0 && (
+            <progress
+              value={qrProgress}
+              max={qrTotal}
+              className="mt-3 h-2 w-full accent-[#c89b55]"
+            />
+          )}
+        </div>
+      )}
+
       {error && (
-        <div role="alert" className="rounded-xl border border-red-400/20 bg-red-400/[0.07] px-4 py-3 text-sm leading-6 text-red-200">
+        <div
+          role="alert"
+          className="rounded-xl border border-red-400/20 bg-red-400/[0.07] px-4 py-3 text-sm leading-6 text-red-200"
+        >
           {error}
         </div>
       )}
 
       {notice && (
-        <div role="status" className="rounded-xl border border-emerald-400/20 bg-emerald-400/[0.06] px-4 py-3 text-sm leading-6 text-emerald-100">
+        <div
+          role="status"
+          className="rounded-xl border border-emerald-400/20 bg-emerald-400/6 px-4 py-3 text-sm leading-6 text-emerald-100"
+        >
           {notice}
         </div>
       )}
@@ -254,12 +386,15 @@ export default function LicenseCodesPage() {
           <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
             <div>
               <h2 className="text-lg font-semibold">Kode yang baru dibuat</h2>
-              <p className="mt-1 text-xs text-white/45">{codes.length} kode · hanya tersedia pada sesi halaman ini</p>
+              <p className="mt-1 text-xs text-white/45">
+                {codes.length} kode · hanya tersedia pada sesi halaman ini
+              </p>
             </div>
             <button
               type="button"
               onClick={handleClearResults}
-              className="rounded-xl border border-white/10 px-3 py-2 text-xs font-medium text-white/65 transition hover:bg-white/10"
+              disabled={generating}
+              className="rounded-xl border border-white/10 px-3 py-2 text-xs font-medium text-white/65 transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
             >
               Bersihkan tampilan
             </button>
@@ -276,7 +411,9 @@ export default function LicenseCodesPage() {
                     License {String(index + 1).padStart(2, "0")}
                   </p>
                   <span className="text-[11px] text-white/35 print:text-gray-500">
-                    {item.createdAt ? new Date(item.createdAt).toLocaleDateString("id-ID") : "Baru dibuat"}
+                    {item.createdAt
+                      ? new Date(item.createdAt).toLocaleDateString("id-ID")
+                      : "Baru dibuat"}
                   </span>
                 </div>
 
@@ -288,7 +425,9 @@ export default function LicenseCodesPage() {
                       className="h-32 w-32 object-contain sm:h-36 sm:w-36"
                     />
                   ) : (
-                    <p className="text-center text-xs text-gray-500">QR belum tersedia</p>
+                    <p className="text-center text-xs text-gray-500">
+                      QR belum tersedia
+                    </p>
                   )}
                 </div>
 
@@ -307,7 +446,7 @@ export default function LicenseCodesPage() {
                   <button
                     type="button"
                     onClick={() => handleDownloadPng(item)}
-                    disabled={!item.qrDataUrl}
+                    disabled={generating}
                     className="rounded-lg bg-[#c89b55] px-3 py-2 text-xs font-semibold text-[#160e07] transition hover:bg-[#d7ad70] disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     Download PNG
@@ -315,7 +454,7 @@ export default function LicenseCodesPage() {
                   <button
                     type="button"
                     onClick={() => handleDownloadSvg(item)}
-                    disabled={!item.qrSvg}
+                    disabled={generating}
                     className="col-span-2 rounded-lg border border-white/10 px-3 py-2 text-xs font-medium text-white/65 transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     Download SVG

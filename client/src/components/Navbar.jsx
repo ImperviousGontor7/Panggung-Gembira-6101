@@ -279,7 +279,7 @@ function Navbar() {
                 <svg
                   viewBox="0 0 28 28"
                   className="
-                    h-[clamp(1rem,2.5vw,2.5rem)] 
+                    h-[clamp(1rem,2.5vw,2.5rem)]
                     w-[clamp(1rem,2.5vw,2.5rem)]
                     xl:h-15
                     xl:w-15
@@ -789,9 +789,32 @@ function Navbar() {
                       Profile
                     </Link>
 
+                    {/* SETTINGS */}
+
+                    <Link
+                      to="/settings"
+                      onClick={() => setOpenUserMenu(false)}
+                      className="
+                        flex
+                        w-full
+                        items-center
+                        rounded-xl
+                        px-[clamp(12px,1.1vw,20px)]
+                        py-[clamp(8px,0.7vw,14px)]
+                        text-sm
+                        font-medium
+                        text-white/80
+                        transition-all
+                        hover:bg-black/25
+                        hover:text-marigold
+                      "
+                    >
+                      Settings
+                    </Link>
+
                     {/* ADMIN */}
 
-                    {["ADMIN", "SUPER_ADMIN"].includes(user?.role) && (
+                    {["ADMIN", "TEAM"].includes(user?.role) && (
                       <Link
                         to="/admin"
                         onClick={() => setOpenUserMenu(false)}
@@ -863,6 +886,7 @@ function Navbar() {
 
         <div
           className="
+            ig-mobile-topbar
             absolute
             inset-x-0
             top-0
@@ -885,6 +909,7 @@ function Navbar() {
             to="/"
             aria-label="Impervious Generation Home"
             className="
+              ig-mobile-logo
               flex
               h-15
               w-15
@@ -915,7 +940,7 @@ function Navbar() {
               MOBILE ACTIONS
           ================================================== */}
 
-          <div className="flex items-center gap-1.75">
+          <div className="ig-mobile-actions flex items-center gap-1.75">
 
             {/* SEARCH */}
 
@@ -929,6 +954,7 @@ function Navbar() {
               aria-label="Open search"
               aria-expanded={openMobileSearch}
               className="
+                ig-mobile-search-button
                 flex
                 h-15
                 w-15
@@ -970,205 +996,146 @@ function Navbar() {
 
 
             {!user ? (
-              <>
-
-                {/* LOGIN */}
-
-                <Link
-                  to="/login"
-                  aria-label="Login"
-                  className="
-                    flex
-                    h-15
-                    w-15
-                    items-center
-                    justify-center
-                    rounded-full
-                    border
-                    border-[#90764e]/80
-                    bg-black/25
-                    text-white/90
-                    transition-all
-                    duration-200
-                    hover:border-marigold
-                    hover:bg-white/5
-                    hover:text-marigold
-                  "
-                >
-                  <svg
-                    viewBox="0 0 28 28"
-                    className="h-8.5 w-8.5"
-                    fill="none"
-                  >
-                    <path
-                      d="M13 4H19C20.1 4 21 4.9 21 6V18C21 19.1 20.1 20 19 20H13"
-                      stroke="currentColor"
-                      strokeWidth="1.7"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-
-                    <path
-                      d="M1 12H15M11 8L15 12L11 16"
-                      stroke="currentColor"
-                      strokeWidth="1.7"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </Link>
-
-
-                {/* REGISTER */}
-
+              <div className="flex items-center gap-2">
                 <Link
                   to="/register"
-                  aria-label="Register"
                   className="
-                    flex
-                    h-15
-                    w-15
-                    items-center
-                    justify-center
-                    rounded-full
-                    border
-                    border-[#90764e]/80
-                    bg-black/25
-                    text-white/90
-                    transition-all
-                    duration-200
-                    hover:border-marigold
-                    hover:bg-white/5
+                    flex h-10 items-center justify-center rounded-full
+                    border border-white/10 bg-black/25 px-3
+                    text-[9px] font-black uppercase tracking-wider text-white
+                    backdrop-blur-sm transition hover:border-marigold/40
                     hover:text-marigold
                   "
                 >
-                  <svg
-                    viewBox="0 0 24 24"
-                    className="h-8.5 w-8.5"
-                    fill="none"
-                  >
-                    <circle
-                      cx="9"
-                      cy="7.5"
-                      r="3"
-                      stroke="currentColor"
-                      strokeWidth="1.7"
-                    />
-
-                    <path
-                      d="M3.5 19C3.5 15.9 5.9 13.5 9 13.5C10.8 13.5 12.3 14.3 13.3 15.6"
-                      stroke="currentColor"
-                      strokeWidth="1.7"
-                      strokeLinecap="round"
-                    />
-
-                    <path
-                      d="M18 9V15M15 12H21"
-                      stroke="currentColor"
-                      strokeWidth="1.7"
-                      strokeLinecap="round"
-                    />
-                  </svg>
+                  Register
                 </Link>
-
-              </>
-            ) : (
-              <>
-
-                {/* PROFILE */}
-
                 <Link
-                  to="/profile"
-                  aria-label="Profile"
+                  to="/login"
                   className="
-                    flex
-                    h-8
-                    w-8
-                    items-center
-                    justify-center
-                    rounded-full
-                    border
-                    border-[#90764e]/80
-                    bg-black/25
-                    text-white/90
-                    transition-all
-                    duration-200
-                    hover:border-marigold
-                    hover:bg-white/5
+                    flex h-10 items-center justify-center rounded-full
+                    border border-white/10 bg-black/25 px-3
+                    text-[9px] font-black uppercase tracking-wider text-white
+                    backdrop-blur-sm transition hover:border-marigold/40
                     hover:text-marigold
                   "
                 >
-                  <svg
-                    viewBox="0 0 24 24"
-                    className="h-3.5 w-3.5"
-                    fill="none"
-                  >
-                    <circle
-                      cx="12"
-                      cy="8"
-                      r="3.2"
-                      stroke="currentColor"
-                      strokeWidth="1.7"
-                    />
-
-                    <path
-                      d="M4 20C4 16.4 7.6 13.5 12 13.5C16.4 13.5 20 16.4 20 20"
-                      stroke="currentColor"
-                      strokeWidth="1.7"
-                      strokeLinecap="round"
-                    />
-                  </svg>
+                  Login
                 </Link>
-
-
-                {/* LOGOUT */}
-
+              </div>
+            ) : (
+              <div className="relative">
+                {/* ACCOUNT BUTTON — SAME VISUAL LANGUAGE AS LANDSCAPE */}
                 <button
                   type="button"
-                  onClick={handleLogout}
-                  aria-label="Logout"
+                  onClick={toggleUserMenu}
+                  aria-expanded={openUserMenu}
+                  aria-label="Open account menu"
                   className="
-                    flex
-                    h-8
-                    w-8
-                    items-center
-                    justify-center
-                    rounded-full
-                    border
-                    border-[#90764e]/80
-                    bg-black/25
-                    text-white/90
-                    transition-all
-                    duration-200
-                    hover:border-red-400
-                    hover:bg-white/5
-                    hover:text-red-400
+                    ig-mobile-account-button
+                    flex min-w-0 items-center gap-2 rounded-full
+                    border border-white/10 bg-black/25 px-2
+                    text-left backdrop-blur-xl transition-all duration-300
+                    hover:border-white/20 hover:bg-white/10
                   "
                 >
+                  <span
+                    className="
+                      ig-mobile-account-avatar
+                      flex shrink-0 items-center justify-center rounded-full
+                      bg-marigold font-black text-black
+                      shadow-[0_0_12px_rgba(227,164,25,0.16)]
+                    "
+                  >
+                    {userInitial}
+                  </span>
+
+                  <span className="flex min-w-0 flex-col text-left leading-tight">
+                    <span className="ig-mobile-account-name truncate font-bold text-white">
+                      {displayName}
+                    </span>
+                    <span className="ig-mobile-account-role font-bold uppercase tracking-[0.8px] text-white/45">
+                      {user?.role || "USER"}
+                    </span>
+                  </span>
+
                   <svg
                     viewBox="0 0 24 24"
-                    className="h-3.5 w-3.5"
+                    className={`ig-mobile-account-chevron shrink-0 text-white/45 transition-transform duration-300 ${openUserMenu ? "rotate-180" : "rotate-0"}`}
                     fill="none"
+                    aria-hidden="true"
                   >
                     <path
-                      d="M13 4H19C20.1 4 21 4.9 21 6V18C21 19.1 20.1 20 19 20H13"
+                      d="M7 10L12 15L17 10"
                       stroke="currentColor"
-                      strokeWidth="1.7"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-
-                    <path
-                      d="M3 12H15M11 8L15 12L11 16"
-                      stroke="currentColor"
-                      strokeWidth="1.7"
+                      strokeWidth="1.8"
                       strokeLinecap="round"
                       strokeLinejoin="round"
                     />
                   </svg>
                 </button>
 
-              </>
+                {/* ACCOUNT MENU */}
+                {openUserMenu && (
+                  <div
+                    className="
+                      absolute right-0 top-[calc(100%+0.65rem)] z-1300
+                      w-60 max-w-[calc(100vw-1.5rem)] overflow-hidden
+                      rounded-2xl border border-white/10 bg-black/95 p-2
+                      shadow-2xl shadow-black/40 backdrop-blur-xl
+                    "
+                  >
+                    <div className="flex items-center gap-3 px-3 py-3">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-marigold text-sm font-black text-black">
+                        {userInitial}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-xs font-bold text-white">
+                          {displayName}
+                        </span>
+                        <span className="mt-0.5 block truncate text-[10px] text-white/45">
+                          {user?.email}
+                        </span>
+                      </span>
+                    </div>
+
+                    <div className="my-1 border-t border-white/10" />
+
+                    <Link
+                      to="/profile"
+                      onClick={() => setOpenUserMenu(false)}
+                      className="block rounded-xl px-3 py-2.5 text-xs font-medium text-white/80 transition hover:bg-white/10 hover:text-marigold"
+                    >
+                      Profile
+                    </Link>
+                    <Link
+                      to="/settings"
+                      onClick={() => setOpenUserMenu(false)}
+                      className="block rounded-xl px-3 py-2.5 text-xs font-medium text-white/80 transition hover:bg-white/10 hover:text-marigold"
+                    >
+                      Settings
+                    </Link>
+
+                    { ["ADMIN", "TEAM"].includes(user?.role) && (
+                      <Link
+                        to="/admin"
+                        onClick={() => setOpenUserMenu(false)}
+                        className="block rounded-xl px-3 py-2.5 text-xs font-medium text-white/80 transition hover:bg-white/10 hover:text-marigold"
+                      >
+                        Admin Panel
+                      </Link>
+                    )}
+
+                    <div className="my-1 border-t border-white/10" />
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="block w-full rounded-xl px-3 py-2.5 text-left text-xs font-medium text-white/80 transition hover:bg-red-500/10 hover:text-red-400"
+                    >
+                      Logout
+                    </button>
+                  </div>
+                )}
+              </div>
             )}
 
           </div>
@@ -1287,6 +1254,7 @@ function Navbar() {
 
         <div
           className="
+            ig-mobile-bottom-nav
             fixed
             bottom-[clamp(8px,1vw,20px)]
             left-[clamp(8px,1vw,20px)]

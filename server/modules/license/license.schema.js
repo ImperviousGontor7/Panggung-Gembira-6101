@@ -1,6 +1,9 @@
 import { z } from "zod";
 
-import { LICENSE_CODE_MAX_BATCH } from "./license.constants.js";
+import {
+  LICENSE_CODE_DEFAULT_BATCH,
+  LICENSE_CODE_MAX_BATCH,
+} from "./license.constants.js";
 
 // ======================================================
 // CREATE LICENSE CODES
@@ -16,7 +19,7 @@ export const createLicenseCodesSchema = z
         LICENSE_CODE_MAX_BATCH,
         `Maksimal ${LICENSE_CODE_MAX_BATCH} kode dalam satu permintaan.`,
       )
-      .default(1),
+      .default(LICENSE_CODE_DEFAULT_BATCH),
   })
   .strict();
 

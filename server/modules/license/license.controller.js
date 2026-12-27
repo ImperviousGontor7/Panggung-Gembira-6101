@@ -4,7 +4,7 @@ import { success, created } from "../../utils/response.js";
 
 // ======================================================
 // CREATE LICENSE CODES
-// ADMIN / SUPER_ADMIN
+// ADMIN
 // ======================================================
 
 export async function createLicenseCodes(req, res, next) {
