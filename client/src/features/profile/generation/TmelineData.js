@@ -1,11 +1,10 @@
-
 export const timelineEvents = [
   {
     id: 1,
     date: "3 MEI 2026",
-    title: "GELADI 3",
+    title: "PEMBACAAN PANITIA PANGGUNG GEMBIRA",
     description:
-      "Evaluasi menyeluruh untuk persiapan tahap akhir pagelaran, memastikan semua penampilan dan aspek teknis siap 100%.",
+      "Momentum pengumuman dan pengesahan susunan kepanitiaan sebagai langkah awal dalam mengemban amanah, menyatukan tekad, serta mempersiapkan seluruh rangkaian Panggung Gembira 6101.",
     status: "SELESAI",
     position: "top",
     active: false,
@@ -13,9 +12,9 @@ export const timelineEvents = [
   {
     id: 2,
     date: "7 MEI 2026",
-    title: "GELADI SUCI",
+    title: "GELADI 1",
     description:
-      "Latihan puncak sekaligus doa bersama. Penyatuan visi dan spiritual seluruh panitia dan pengisi acara.",
+      "Tahap awal latihan terpadu untuk memperkenalkan alur acara, menyelaraskan setiap penampilan, serta membangun koordinasi antara seluruh panitia dan pengisi acara.",
     status: "SELESAI",
     position: "bottom",
     active: false,
@@ -23,41 +22,61 @@ export const timelineEvents = [
   {
     id: 3,
     date: "10 MEI 2026",
-    title: "PANGGUNG GEMBIRA 101",
+    title: "GELADI 2",
     description:
-      "Malam puncak The Absolute Spectacle. Pertunjukan mahakarya seni akbar yang ditunggu-tunggu.",
+      "Pemantapan seluruh rangkaian pertunjukan melalui latihan yang lebih menyeluruh, mengevaluasi setiap penampilan, serta menyempurnakan koordinasi dan kesiapan teknis.",
     status: "SELESAI",
     position: "top",
-    active: true,
+    active: false,
   },
   {
     id: 4,
     date: "TANGGAL KEGIATAN",
-    title: "NAMA KEGIATAN 4",
+    title: "GELADI 3",
     description:
-      "Deskripsi kegiatan keempat.",
-    status: "STATUS KEGIATAN",
+      "Latihan lanjutan untuk memastikan seluruh rangkaian acara berjalan sesuai susunan yang telah ditetapkan, sekaligus menyelaraskan kesiapan penampilan, panitia, dan kebutuhan teknis.",
+    status: "SELESAI",
     position: "bottom",
     active: false,
   },
   {
     id: 5,
     date: "TANGGAL KEGIATAN",
-    title: "NAMA KEGIATAN 5",
+    title: "GELADI KOTOR",
     description:
-      "Deskripsi kegiatan kelima.",
-    status: "STATUS KEGIATAN",
+      "Simulasi menyeluruh seluruh rangkaian Panggung Gembira sebagai tahap evaluasi akhir, mencakup urutan acara, perpindahan penampilan, tata panggung, serta koordinasi seluruh unsur pelaksana.",
+    status: "SELESAI",
+    position: "top",
+    active: false,
+  },
+    {
+    id: 6,
+    date: "TANGGAL KEGIATAN",
+    title: "GELADI SUCI",
+    description:
+      "Tahap akhir persiapan melalui doa bersama dan pemantapan kesiapan seluruh panitia serta pengisi acara, sebagai bentuk ikhtiar dan penyerahan diri sebelum malam persembahan tiba.",
+    status: "SELESAI",
     position: "top",
     active: false,
   },
   {
-    id: 6,
+    id: 7,
     date: "TANGGAL KEGIATAN",
-    title: "NAMA KEGIATAN 6",
+    title: "GELADI PANGGUNG",
     description:
-      "Deskripsi kegiatan keenam.",
-    status: "STATUS KEGIATAN",
+      "Latihan langsung di atas panggung untuk memantapkan blocking, tata artistik, pencahayaan, tata suara, serta setiap detail teknis demi menciptakan pertunjukan yang harmonis dan maksimal.",
+    status: "SELESAI",
     position: "bottom",
     active: false,
+  },
+  {
+    id: 8,
+    date: "TANGGAL KEGIATAN",
+    title: "PANGGUNG GEMBIRA 6101",
+    description:
+      "Puncak perjalanan dan persembahan seluruh karya, kreativitas, serta perjuangan Generasi 6101 dalam sebuah mahakarya seni dan pertunjukan yang menjadi saksi kebersamaan, dedikasi, dan sejarah generasi.",
+    status: "SELESAI",
+    position: "bottom",
+    active: true,
   },
 ];

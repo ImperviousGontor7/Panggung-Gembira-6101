@@ -312,7 +312,7 @@ function OurGeneration() {
       />
 
       {/* SIX TIMELINE POINTS */}
-      {timelineEvents.map((event, index) => (
+      {timelineEvents.map((event) => (
 
         <div
           key={event.id}
@@ -354,10 +354,7 @@ function OurGeneration() {
             `}
           >
 
-            {/* EVENT NUMBER */}
-            <span className="mb-3 font-visby text-[9px] font-semibold tracking-[0.18em] text-marigold/65 transition-colors duration-300 group-hover:text-marigold">
-              EVENT / {String(index + 1).padStart(2, "0")}
-            </span>
+
 
             {/* DATE */}
             <span className="mb-2 font-visby text-[9px] font-semibold uppercase tracking-[0.17em] text-marigold sm:text-[10px]">
@@ -528,23 +525,30 @@ function OurGeneration() {
                         className="min-w-[86%] snap-start sm:min-w-[48%] lg:min-w-[31%]"
                       >
                         <Card className="h-full p-4 sm:p-5">
-                          <div className="flex h-full items-center gap-4 sm:gap-5">
-                            <div className="grid h-20 w-20 shrink-0 place-items-center rounded-full border border-violet-300/60 bg-white/5 text-violet-200 shadow-[0_0_30px_rgba(168,85,247,0.15)] sm:h-24 sm:w-24">
-                              <span className="text-3xl sm:text-4xl">
-                                {item.icon}
-                              </span>
-                            </div>
+                          <div className="flex h-full items-center gap-5 sm:gap-6">
 
-                            <div className="min-w-0">
-                              <h3 className="text-lg font-bold uppercase tracking-[0.08em] text-violet-200 sm:text-xl">
-                                {item.title}
-                              </h3>
+  {/* LOGO IMAGE */}
+  <div className="flex h-60 w-30 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-violet-300/30 bg-white/5 p-3 shadow-[0_0_30px_rgba(168,85,247,0.15)] sm:h-36 sm:w-36 sm:p-5">
+    <img
+      src={item.image}
+      alt={item.title}
+      className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-110"
+      loading="lazy"
+    />
+  </div>
 
-                              <p className="mt-2 text-sm leading-7 text-white/75 sm:text-base">
-                                {item.description}
-                              </p>
-                            </div>
-                          </div>
+  {/* LOGO DESCRIPTION */}
+  <div className="min-w-0">
+    <h3 className="text-lg font-bold uppercase tracking-[0.08em] text-violet-200 sm:text-xl">
+      {item.title}
+    </h3>
+
+    <p className="mt-2 text-sm leading-7 text-white/75 sm:text-base">
+      {item.description}
+    </p>
+  </div>
+
+</div>
                         </Card>
                       </div>
                     ))}
